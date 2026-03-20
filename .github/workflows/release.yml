@@ -92,6 +92,7 @@ jobs:
         with:
           tag_name: v${{ needs.release.outputs.version }}
           files: ${{ matrix.asset }}
+          draft: true
 
   publish:
     name: Publish Release
