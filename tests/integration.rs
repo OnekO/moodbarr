@@ -11,17 +11,17 @@ fn write_wav(path: &Path, sample_rate: u32, samples: &[f32]) {
     out.extend_from_slice(b"RIFF");
     out.extend_from_slice(&(36 + data_bytes).to_le_bytes());
     out.extend_from_slice(b"WAVE");
-    
+
     // fmt chunk
     out.extend_from_slice(b"fmt ");
-    out.extend_from_slice(&16u32.to_le_bytes());  // chunk size
-    out.extend_from_slice(&1u16.to_le_bytes());  // PCM
-    out.extend_from_slice(&1u16.to_le_bytes());  // mono
-    out.extend_from_slice(&sample_rate.to_le_bytes());  // sample rate
-    out.extend_from_slice(&(sample_rate * 2).to_le_bytes());  // byte rate
-    out.extend_from_slice(&2u16.to_le_bytes());  // block align
-    out.extend_from_slice(&16u16.to_le_bytes());  // bits per sample
-    
+    out.extend_from_slice(&16u32.to_le_bytes()); // chunk size
+    out.extend_from_slice(&1u16.to_le_bytes()); // PCM
+    out.extend_from_slice(&1u16.to_le_bytes()); // mono
+    out.extend_from_slice(&sample_rate.to_le_bytes()); // sample rate
+    out.extend_from_slice(&(sample_rate * 2).to_le_bytes()); // byte rate
+    out.extend_from_slice(&2u16.to_le_bytes()); // block align
+    out.extend_from_slice(&16u16.to_le_bytes()); // bits per sample
+
     // data chunk
     out.extend_from_slice(b"data");
     out.extend_from_slice(&data_bytes.to_le_bytes());
@@ -120,7 +120,10 @@ fn noise_produces_nonblack_moodbar() {
     let path = tmp("noise.wav");
     write_wav(&path, 44100, &pseudo_noise(44100 * 5));
     let data = MoodbarPipeline::from_path(&path).render().unwrap();
-    let nonblack = data.chunks(3).filter(|px| px.iter().any(|&v| v > 0)).count();
+    let nonblack = data
+        .chunks(3)
+        .filter(|px| px.iter().any(|&v| v > 0))
+        .count();
     assert!(
         nonblack > 900,
         "noise should produce mostly non-black pixels, got {nonblack}/1000"
