@@ -48,7 +48,7 @@ jobs:
   build:
     name: Build (${{ matrix.target }})
     needs: release
-#    if: needs.release.outputs.new_release_published == 'true'
+    if: needs.release.outputs.new_release_published == 'true'
 
     runs-on: ${{ matrix.os }}
     strategy:
@@ -92,3 +92,14 @@ jobs:
         with:
           tag_name: v${{ needs.release.outputs.version }}
           files: ${{ matrix.asset }}
+
+  publish:
+    name: Publish Release
+    needs: [release, build]
+    if: needs.release.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish release
+        run: gh release edit v${{ needs.release.outputs.version }} --draft=false --repo ${{ github.repository }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
