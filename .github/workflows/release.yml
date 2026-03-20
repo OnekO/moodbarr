@@ -23,9 +23,6 @@ jobs:
     name: Semantic Release
     needs: test
     runs-on: ubuntu-latest
-    outputs:
-      published: ${{ steps.release.outputs.new_release_published }}
-      version: ${{ steps.release.outputs.new_release_version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,7 +45,8 @@ jobs:
   build:
     name: Build (${{ matrix.target }})
     needs: release
-    if: needs.release.outputs.published == 'true'
+    if: needs.release.outputs.new_release_published == 'true'
+
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
