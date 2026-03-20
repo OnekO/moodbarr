@@ -341,20 +341,22 @@ mod tests {
         );
     }
 
-    // At x=0, t=0 -> hue=45° (yellow): R and G should dominate, B=0.
+    // At x=0, t=0 -> hue=45° (yellow): R and G should dominate, B is minimum.
+    // Note: sat=200/255 < 1.0, so m = v-c > 0 and B = m*255 > 0 (not exactly 0).
     #[test]
     fn angry_first_pixel_is_yellow_ish() {
         let (r, g, b) = Style::Angry.apply(200, 200, 200, 0, 1000);
-        assert!(b == 0, "Angry hue=45° should have no blue, got b={b}");
         assert!(r > 0 && g > 0, "Angry hue=45° should have red and green");
+        assert!(b < r && b < g, "Angry hue=45° should have blue as minimum channel, got r={r} g={g} b={b}");
     }
 
-    // Frozen hue range 140°–160° (green-cyan sector, 120–180°), red channel must be zero.
+    // Frozen hue range 140°–160° (green-cyan sector, 120–180°): red is the minimum channel.
+    // Note: sat=50/255 < 1.0, so m = v-c > 0 and R = m*255 > 0 (not exactly 0).
     #[test]
     fn frozen_has_no_red() {
         for x in [0, 250, 500, 750, 999] {
-            let (r, _g, _b) = Style::Frozen.apply(200, 200, 200, x, 1000);
-            assert_eq!(r, 0, "Frozen pixel at x={x} should have r=0, got r={r}");
+            let (r, g, _b) = Style::Frozen.apply(200, 200, 200, x, 1000);
+            assert!(r < g, "Frozen pixel at x={x} should have r<g (red is minimum), got r={r} g={g}");
         }
     }
 
