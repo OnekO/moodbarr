@@ -48,7 +48,7 @@ jobs:
   build:
     name: Build (${{ matrix.target }})
     needs: release
-    if: needs.release.outputs.new_release_published == 'true'
+    if: needs.release.outputs.new_release_published == true
 
     runs-on: ${{ matrix.os }}
     strategy:
@@ -96,7 +96,7 @@ jobs:
   publish:
     name: Publish Release
     needs: [release, build]
-    if: needs.release.outputs.published == 'true'
+    if: needs.release.outputs.published == true
     runs-on: ubuntu-latest
     steps:
       - name: Publish release
