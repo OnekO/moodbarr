@@ -326,9 +326,21 @@ mod tests {
     fn normalize_component_clamps_values_between_zero_and_one() {
         let mut builder = MoodbarBuilder::new();
         builder.frames = vec![
-            Rgb { r: -100.0, g: 0.0, b: 0.0 },
-            Rgb { r: 0.0, g: 0.0, b: 0.0 },
-            Rgb { r: 200.0, g: 0.0, b: 0.0 },
+            Rgb {
+                r: -100.0,
+                g: 0.0,
+                b: 0.0,
+            },
+            Rgb {
+                r: 0.0,
+                g: 0.0,
+                b: 0.0,
+            },
+            Rgb {
+                r: 200.0,
+                g: 0.0,
+                b: 0.0,
+            },
         ];
         builder.normalize_component(Component::Red);
         for frame in &builder.frames {
@@ -386,8 +398,20 @@ mod tests {
     fn channel_averages(data: &[u8], n: usize) -> (f64, f64, f64) {
         let n = n as f64;
         let r = data.iter().step_by(3).map(|&v| v as f64).sum::<f64>() / n;
-        let g = data.iter().skip(1).step_by(3).map(|&v| v as f64).sum::<f64>() / n;
-        let b = data.iter().skip(2).step_by(3).map(|&v| v as f64).sum::<f64>() / n;
+        let g = data
+            .iter()
+            .skip(1)
+            .step_by(3)
+            .map(|&v| v as f64)
+            .sum::<f64>()
+            / n;
+        let b = data
+            .iter()
+            .skip(2)
+            .step_by(3)
+            .map(|&v| v as f64)
+            .sum::<f64>()
+            / n;
         (r, g, b)
     }
 
@@ -397,8 +421,14 @@ mod tests {
         let (mut builder, n) = frames_with_energy_at_band(2, 15);
         let data = builder.finish(n);
         let (r, g, b) = channel_averages(&data, n);
-        assert!(r > g, "R({r:.1}) should exceed G({g:.1}) for low-freq signal");
-        assert!(r > b, "R({r:.1}) should exceed B({b:.1}) for low-freq signal");
+        assert!(
+            r > g,
+            "R({r:.1}) should exceed G({g:.1}) for low-freq signal"
+        );
+        assert!(
+            r > b,
+            "R({r:.1}) should exceed B({b:.1}) for low-freq signal"
+        );
     }
 
     #[test]
@@ -407,7 +437,13 @@ mod tests {
         let (mut builder, n) = frames_with_energy_at_band(100, 15);
         let data = builder.finish(n);
         let (r, g, b) = channel_averages(&data, n);
-        assert!(b > r, "B({b:.1}) should exceed R({r:.1}) for high-freq signal");
-        assert!(b > g, "B({b:.1}) should exceed G({g:.1}) for high-freq signal");
+        assert!(
+            b > r,
+            "B({b:.1}) should exceed R({r:.1}) for high-freq signal"
+        );
+        assert!(
+            b > g,
+            "B({b:.1}) should exceed G({g:.1}) for high-freq signal"
+        );
     }
 }

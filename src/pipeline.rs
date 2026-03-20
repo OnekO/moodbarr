@@ -49,7 +49,12 @@ impl MoodbarPipeline {
         }
 
         let probed = symphonia::default::get_probe()
-            .format(&hint, mss, &FormatOptions::default(), &MetadataOptions::default())
+            .format(
+                &hint,
+                mss,
+                &FormatOptions::default(),
+                &MetadataOptions::default(),
+            )
             .context("unsupported audio format")?;
 
         let mut format = probed.format;
@@ -227,9 +232,11 @@ impl SpectrumAnalyzer {
             self.fft_input[i] = self.ring[(self.input_pos + i) % nfft];
         }
 
-        let _ = self
-            .fft_plan
-            .process_with_scratch(&mut self.fft_input, &mut self.fft_output, &mut self.fft_scratch);
+        let _ = self.fft_plan.process_with_scratch(
+            &mut self.fft_input,
+            &mut self.fft_output,
+            &mut self.fft_scratch,
+        );
 
         let norm = (nfft * nfft) as f64;
         for i in 0..self.bands {
@@ -414,7 +421,7 @@ mod tests {
         let mut a = SpectrumAnalyzer::new(128, 44100);
         let frames = a.process(&sine(500.0, 44100, 44100 * 3));
 
-        let low = total_energy_in_bins(&frames, 0, 8);    // bins 0-7   (< ~1.2 kHz)
+        let low = total_energy_in_bins(&frames, 0, 8); // bins 0-7   (< ~1.2 kHz)
         let high = total_energy_in_bins(&frames, 40, 80); // bins 40-79 (> ~7 kHz)
 
         assert!(
@@ -429,7 +436,7 @@ mod tests {
         let mut a = SpectrumAnalyzer::new(128, 44100);
         let frames = a.process(&sine(8000.0, 44100, 44100 * 3));
 
-        let low = total_energy_in_bins(&frames, 0, 8);    // bins 0-7
+        let low = total_energy_in_bins(&frames, 0, 8); // bins 0-7
         let high = total_energy_in_bins(&frames, 40, 55); // bins 40-54 (around bin 46)
 
         assert!(
